@@ -1,0 +1,25 @@
+# Propuesta de integración continua (no ejecutada en un servicio externo).
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Instalar dependencias
+        run: pip install -e ".[test]" ruff pip-audit
+      - name: Análisis estático
+        run: ruff check app tests
+      - name: Auditoría de dependencias
+        run: pip-audit
+      - name: Pruebas con cobertura
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen
+        run: docker build -t sgpi:${{ github.sha }} .

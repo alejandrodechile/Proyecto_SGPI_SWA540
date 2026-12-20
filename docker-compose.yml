@@ -1,0 +1,9 @@
+services:
+  sgpi:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env           # copiar desde .env.example
+    volumes:
+      - sgpi-data:/app/data  # solo los datos persisten; el código queda en la imagen
+volumes:
+  sgpi-data:
